@@ -1,35 +1,58 @@
-# Reproducing manuscript values
+# pfam-audit
 
-This folder contains two minimal reproducibility checks that run against the Zenodo
-archive (`Zenodo_Grass_Family_Audit.zip`) without any additional downloads.
+A small, dependency-light command-line tool for auditing **Pfam-defined gene-group
+inference** in plant RNA-seq data. It implements the downstream audit procedure used in
+Wu, Xu & Han (2026) *"The procedure transfers, q values do not"*:
 
-## 1. Reproduce Table S14, L. perenne G1 T3
+1. load a gene-level count matrix and a DE table;
+2. restrict to Pfam families with at least `--min-members` expressed members;
+3. run a competitive permutation test under two nulls (unstratified and abundance-matched);
+4. run an approximate correlation-aware VIF test and, optionally, a CAMERA-style
+   moderated-t/rank benchmark;
+5. emit a tidy CSV plus a Markdown report with the six-item reporting checklist.
+
+## Install
 
 ```bash
-# after unzipping Zenodo_Grass_Family_Audit.zip into $DATA
-Rscript reproduce_S14_Lp_G1_T3.R $DATA reproduced_S14.csv
-diff <(cut -d, -f2- reproduced_S14.csv) <(cut -d, -f2- expected_S14_Lp_G1_T3.csv)
+pip install .
+pfam-audit --help
 ```
 
-Expected: identical `NGenes`, `Direction`, and `FDR` columns for both `inter.gene.cor`
-settings (small numerical differences may appear in `PValue` across limma builds).
-The contrast shows the manuscript's point directly: ARF and SAUR are significant at the
-package default (FDR 0.00995 both), whereas neither survives with
-`inter.gene.cor = NA` (FDR 0.54 and 0.54).
+No R, no HMMER and no network access are required for the audit itself; HMMER is only
+needed if you want to build a family assignment from a protein FASTA (`pfam-audit assign`).
 
-## 2. Reproduce the permutation/VIF family table with the CLI
+## Quick start
 
 ```bash
 pfam-audit test \
-  --counts $DATA/data_Lper/counts/gene_counts_G1.csv \
-  --de $DATA/data_Lper/deseq2/deseq2_G1.csv \
-  --families $DATA/data_Lper/pfam/Lper_family_assignment.csv \
-  --out cli_out --permutations 2000 \
-  --group-a $(head -1 $DATA/data_Lper/counts/gene_counts_G1.csv | cut -d, -f2-4) \
-  --group-b $(head -1 $DATA/data_Lper/counts/gene_counts_G1.csv | cut -d, -f5-7)
+  --counts examples/counts.csv \
+  --de examples/de.csv \
+  --families examples/families.csv \
+  --out results/
 ```
 
-Expected: the `ARF` row has a positive `mean_log2FC` (~0.39), `sign_consensus` ~0.68,
-and a VIF above 3; `SAUR` has a negative mean and similar VIF. The CLI covers the
-permutation and VIF components only; the official limma::camera values come from the R
-script above.
+Inputs
+- `counts.csv`: rows = genes, columns = libraries, first column = gene_id
+- `de.csv`: columns `gene_id`, `log2FC`, `baseMean` (optionally `padj`)
+- `families.csv`: columns `gene_id`, `family`
+
+Outputs
+- `results/pfam_audit_cells.csv`: one row per family with family mean, permutation P/q,
+  VIF, VIF-adjusted P/q and member sign consensus
+- `results/pfam_audit_report.md`: the audit summary plus the six reporting items
+
+## What the tool does and does not claim
+
+- The permutation test is a **competitive** gene-sampling test; a non-significant q value
+  does not mean that the group is unchanged, only that it is not distinguishable from the
+  expressed background at the chosen specification.
+- The VIF test is an **approximate** correlation-aware sensitivity analysis using
+  `VIF = max(1, 1 + (n-1) rho_bar)`; it is not a full covariance model and is reported as
+  an exploratory bound.
+- `--camera` runs a CAMERA-style moderated-t/rank re-implementation (limma's idea), not
+  `limma::camera` itself. The manuscript documents that the two differ by roughly an order
+  of magnitude in significant cells, so always name the implementation you used.
+
+## License
+
+MIT (code). Data derived from public BioProjects retain their original licenses.
