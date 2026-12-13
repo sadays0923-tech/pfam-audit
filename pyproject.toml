@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pfam-audit"
+version = "1.0.0"
+description = "Audit Pfam-defined gene-group inference in plant RNA-seq (permutation, VIF, reporting checklist)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [{name = "Su Wu; Lixin Xu; Liebao Han"}]
+dependencies = ["numpy>=1.23", "pandas>=1.5", "scipy>=1.9"]
+
+[project.scripts]
+pfam-audit = "pfam_audit.cli:main"

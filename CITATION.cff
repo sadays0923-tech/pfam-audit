@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "Cite this software together with the audit paper."
+title: "pfam-audit: audit Pfam-defined gene-group inference in plant RNA-seq"
+version: "1.0.0"
+date-released: "2026-12-13"
+license: MIT
+authors:
+  - family-names: Wu
+    given-names: Su
+  - family-names: Xu
+    given-names: Lixin
+  - family-names: Han
+    given-names: Liebao
+preferred-citation:
+  type: article
+  title: "The procedure transfers, q values do not: a three-species, 22-contrast portability audit of Pfam-defined hormone-group inference under cold stress in grasses"
+  authors:
+    - family-names: Wu
+      given-names: Su
+    - family-names: Xu
+      given-names: Lixin
+    - family-names: Han
+      given-names: Liebao
+  journal: BMC Genomics
+  year: 2026
