@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "Cite this software together with the audit paper."
 title: "pfam-audit: audit Pfam-defined gene-group inference in plant RNA-seq"
-version: "1.0.0"
+version: "1.0.2"
 date-released: "2026-12-13"
 license: MIT
 authors:

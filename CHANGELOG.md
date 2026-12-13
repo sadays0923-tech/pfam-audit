@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2 (2026-12-13)
+- scripts/camera_limma.R now runs official limma::camera under both inter.gene.cor = 0.01 and NA,
+  writes a combined table, and prints a synthetic positive control.
+- README no longer advertises unimplemented options (no assign subcommand, no --camera flag).
+
 ## 1.0.0 (2026-12-13)
 - First public release.
 - `pfam-audit test`: competitive permutation audit under abundance-matched and unstratified
